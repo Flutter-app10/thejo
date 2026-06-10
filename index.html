@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Thejo Nathan — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#000;font-family:'Inter',system-ui,sans-serif;color:#fff;overflow-x:hidden}
+
+/* ── Hero ── */
+#hero{
+  position:relative;
+  width:100%;
+  height:100svh;
+  min-height:600px;
+  overflow:hidden;
+  background:#050505;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* ── BG ambient video ── */
+#bgVideo{
+  position:absolute;
+  inset:-8%;
+  width:116%;
+  height:116%;
+  object-fit:cover;
+  filter:blur(30px) brightness(0.28) saturate(1.5);
+  transform:scale(1.04);
+  z-index:0;
+  pointer-events:none;
+}
+
+/* ── FG video ── */
+#fgVideo{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:1;
+  opacity:0;
+  transition:opacity 1.4s ease;
+  pointer-events:none;
+}
+#fgVideo.loaded{opacity:1}
+
+/* ── Overlays ── */
+.grad{position:absolute;inset:0;z-index:2;pointer-events:none}
+#gTop   {background:linear-gradient(to bottom,rgba(0,0,0,.78) 0%,rgba(0,0,0,.15) 35%,transparent 65%)}
+#gBot   {background:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.3) 30%,transparent 62%)}
+#gLeft  {background:linear-gradient(to right,rgba(0,0,0,.7) 0%,rgba(0,0,0,.12) 40%,transparent 68%)}
+#vignette{background:radial-gradient(ellipse at 50% 50%,transparent 38%,rgba(0,0,0,.6) 100%)}
+
+/* ── Three.js canvas ── */
+#threeCanvas{
+  position:absolute;
+  inset:0;
+  width:100%!important;
+  height:100%!important;
+  z-index:3;
+  pointer-events:none;
+}
+
+/* ── Content ── */
+#content{
+  position:relative;
+  z-index:4;
+  padding:0 8vw;
+  width:100%;
+  max-width:1380px;
+  opacity:0;
+  transform:translateY(0);
+}
+
+.tagline{
+  font-size:clamp(10px,1.1vw,13px);
+  font-weight:500;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  color:rgba(255,160,72,.88);
+  margin-bottom:clamp(12px,2vh,22px);
+  opacity:0;
+  transform:translateY(18px);
+}
+
+.name-block{
+  line-height:.92;
+  margin-bottom:clamp(16px,3vh,32px);
+}
+
+.first-name,
+.last-name{
+  display:block;
+  font-size:clamp(52px,9.5vw,148px);
+  font-weight:800;
+  letter-spacing:-.03em;
+  opacity:0;
+  transform:translateY(28px);
+}
+.first-name{color:#fff}
+.last-name{
+  color:rgba(255,255,255,.9);
+  -webkit-text-stroke:1.5px rgba(255,160,72,.5);
+}
+
+.role{
+  font-size:clamp(14px,1.6vw,22px);
+  font-weight:300;
+  color:rgba(255,255,255,.58);
+  letter-spacing:.04em;
+  max-width:460px;
+  line-height:1.6;
+  opacity:0;
+  transform:translateY(18px);
+}
+.role-accent{color:rgba(255,160,72,.9);font-weight:400}
+
+/* ── Controls ── */
+#controls{
+  position:absolute;
+  bottom:clamp(60px,9vh,100px);
+  right:clamp(24px,4vw,52px);
+  z-index:5;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  align-items:center;
+  opacity:0;
+  transform:translateY(14px);
+}
+
+.glass-btn{
+  width:46px;height:46px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.07);
+  backdrop-filter:blur(18px) saturate(1.5);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);
+  color:rgba(255,255,255,.9);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  transition:background .25s,border-color .25s,transform .2s;
+  outline:none;
+  flex-shrink:0;
+}
+.glass-btn:hover{
+  background:rgba(255,160,72,.2);
+  border-color:rgba(255,160,72,.5);
+  transform:scale(1.08);
+}
+.glass-btn:active{transform:scale(.95)}
+.glass-btn svg{width:18px;height:18px}
+
+/* ── Sound hint ── */
+#soundHint{
+  position:absolute;
+  bottom:clamp(60px,9vh,100px);
+  left:50%;
+  transform:translateX(-50%);
+  z-index:5;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 18px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(0,0,0,.32);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  color:rgba(255,255,255,.6);
+  font-size:12px;
+  font-weight:400;
+  letter-spacing:.07em;
+  pointer-events:none;
+  transition:opacity .7s ease;
+}
+#soundHint.hidden{opacity:0}
+.sound-dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:rgba(255,160,72,.88);
+  animation:pulseDot 1.7s ease-in-out infinite;
+}
+@keyframes pulseDot{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.35;transform:scale(.7)}
+}
+
+/* ── Scroll indicator ── */
+#scrollBtn{
+  position:absolute;
+  bottom:clamp(22px,3.5vh,38px);
+  left:50%;
+  transform:translateX(-50%);
+  z-index:5;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  background:none;
+  border:none;
+  color:inherit;
+  opacity:0;
+  padding:8px;
+  transition:opacity .25s;
+}
+#scrollBtn:hover{opacity:.85!important}
+.scroll-label{
+  font-size:10px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.38);
+}
+.scroll-line{
+  width:1px;height:42px;
+  background:linear-gradient(to bottom,rgba(255,160,72,.85),transparent);
+  animation:scrollPulse 2.2s ease-in-out infinite;
+  transform-origin:top center;
+}
+@keyframes scrollPulse{
+  0%{transform:scaleY(.15) translateY(-14px);opacity:0}
+  30%{opacity:1}
+  100%{transform:scaleY(1) translateY(0);opacity:0}
+}
+
+/* ── Next section ── */
+#next{
+  min-height:100svh;
+  background:#080808;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:rgba(255,255,255,.12);
+  font-size:12px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+}
+
+/* ── Mobile ── */
+@media(max-width:768px){
+  #controls{bottom:80px;right:18px}
+  .last-name{-webkit-text-stroke:1px rgba(255,160,72,.38)}
+}
+@media(max-width:480px){
+  #soundHint{display:none}
+  #content{padding:0 6vw}
+}
+@media(prefers-reduced-motion:reduce){
+  .scroll-line,.sound-dot{animation:none;opacity:.5}
+  #fgVideo{transition:none}
+}
+</style>
+</head>
+<body>
+
+<section id="hero" aria-label="Portfolio hero">
+
+  <!-- Ambient blurred background -->
+  <video id="bgVideo" src="thejo.mp4" autoplay muted loop playsinline tabindex="-1" aria-hidden="true"></video>
+
+  <!-- Foreground cinematic video -->
+  <video id="fgVideo" src="thejo.mp4" autoplay muted loop playsinline tabindex="-1" aria-hidden="true"></video>
+
+  <!-- Gradient overlays -->
+  <div class="grad" id="gTop"    aria-hidden="true"></div>
+  <div class="grad" id="gBot"    aria-hidden="true"></div>
+  <div class="grad" id="gLeft"   aria-hidden="true"></div>
+  <div class="grad" id="vignette" aria-hidden="true"></div>
+
+  <!-- Three.js canvas -->
+  <canvas id="threeCanvas" aria-hidden="true"></canvas>
+
+  <!-- Portfolio content -->
+  <div id="content">
+    <p class="tagline">Creative Developer &amp; Visual Engineer</p>
+    <div class="name-block">
+      <span class="first-name">Thejo</span>
+      <span class="last-name">Nathan</span>
+    </div>
+    <p class="role">
+      Crafting <span class="role-accent">cinematic digital experiences</span>
+      through code, motion, and immersive storytelling.
+    </p>
+  </div>
+
+  <!-- Controls -->
+  <div id="controls">
+    <button class="glass-btn" id="playBtn" aria-label="Pause video">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+    </button>
+    <button class="glass-btn" id="muteBtn" aria-label="Unmute video">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+        <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Sound hint -->
+  <div id="soundHint" role="status" aria-live="polite">
+    <span class="sound-dot" aria-hidden="true"></span>
+    Tap for sound
+  </div>
+
+  <!-- Scroll indicator -->
+  <button id="scrollBtn" aria-label="Scroll to next section">
+    <span class="scroll-label">Scroll</span>
+    <span class="scroll-line" aria-hidden="true"></span>
+  </button>
+
+</section>
+
+<section id="next">next section</section>
+
+<!-- Three.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- GSAP CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+<script>
+// ── Video setup ────────────────────────────────────────────
+const fg = document.getElementById('fgVideo');
+const bg = document.getElementById('bgVideo');
+
+fg.addEventListener('loadeddata', () => fg.classList.add('loaded'));
+if (fg.readyState >= 2) fg.classList.add('loaded');
+
+// ── Sound hint auto-hide ───────────────────────────────────
+setTimeout(() => {
+  document.getElementById('soundHint').classList.add('hidden');
+}, 4200);
+
+// ── Play/Pause ─────────────────────────────────────────────
+const PLAY_ICON  = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>`;
+const PAUSE_ICON = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>`;
+const VOL_ON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+const VOL_OFF = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+
+let playing = true;
+document.getElementById('playBtn').addEventListener('click', () => {
+  if (playing) {
+    fg.pause(); bg.pause();
+    document.getElementById('playBtn').innerHTML = PLAY_ICON;
+    document.getElementById('playBtn').setAttribute('aria-label', 'Play video');
+  } else {
+    fg.play();  bg.play();
+    document.getElementById('playBtn').innerHTML = PAUSE_ICON;
+    document.getElementById('playBtn').setAttribute('aria-label', 'Pause video');
+  }
+  playing = !playing;
+});
+
+let muted = true;
+document.getElementById('muteBtn').addEventListener('click', () => {
+  fg.muted = !fg.muted;
+  muted = fg.muted;
+  document.getElementById('muteBtn').innerHTML = muted ? VOL_OFF : VOL_ON;
+  document.getElementById('muteBtn').setAttribute('aria-label', muted ? 'Unmute video' : 'Mute video');
+  if (!muted) document.getElementById('soundHint').classList.add('hidden');
+});
+
+// ── Scroll indicator ───────────────────────────────────────
+document.getElementById('scrollBtn').addEventListener('click', () => {
+  document.getElementById('next').scrollIntoView({ behavior: 'smooth' });
+});
+
+// ── GSAP entrance ──────────────────────────────────────────
+const tl = gsap.timeline({ delay: 0.4 });
+
+tl.set('#content', { opacity: 1 })
+  .to('.tagline',    { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, 0.4)
+  .to('.first-name', { opacity: 1, y: 0, duration: 1.3, ease: 'power4.out' }, 0.6)
+  .to('.last-name',  { opacity: 1, y: 0, duration: 1.3, ease: 'power4.out' }, 0.78)
+  .to('.role',       { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, 0.96)
+  .to('#controls',   { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out' }, 1.15)
+  .to('#scrollBtn',  { opacity: 0.55,    duration: 0.9, ease: 'power3.out' }, 1.45);
+
+// ── Three.js cinematic particle layer ─────────────────────
+(function initThree() {
+  const canvas   = document.getElementById('threeCanvas');
+  let W = window.innerWidth, H = window.innerHeight;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(W, H);
+  renderer.setClearColor(0x000000, 0);
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, W / H, 0.1, 200);
+  camera.position.set(0, 0, 30);
+
+  // Particles
+  const COUNT = 300;
+  const pos    = new Float32Array(COUNT * 3);
+  const sizes  = new Float32Array(COUNT);
+  const alphas = new Float32Array(COUNT);
+  const phases = new Float32Array(COUNT);
+
+  for (let i = 0; i < COUNT; i++) {
+    pos[i*3]   = (Math.random() - .5) * 88;
+    pos[i*3+1] = (Math.random() - .5) * 56;
+    pos[i*3+2] = (Math.random() - .5) * 44 - 5;
+    sizes[i]   = Math.random() * 3.8 + .4;
+    alphas[i]  = Math.random() * .55 + .08;
+    phases[i]  = Math.random() * Math.PI * 2;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('aSize',    new THREE.BufferAttribute(sizes, 1));
+  geo.setAttribute('aAlpha',   new THREE.BufferAttribute(alphas, 1));
+  geo.setAttribute('aPhase',   new THREE.BufferAttribute(phases, 1));
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime:       { value: 0 },
+      uMouse:      { value: new THREE.Vector2(0, 0) },
+      uPixelRatio: { value: renderer.getPixelRatio() },
+    },
+    vertexShader: `
+      attribute float aSize;
+      attribute float aAlpha;
+      attribute float aPhase;
+      uniform float uTime;
+      uniform vec2  uMouse;
+      uniform float uPixelRatio;
+      varying float vAlpha;
+      void main() {
+        vAlpha = aAlpha;
+        vec3 p = position;
+        p.x += sin(uTime * 0.17 + aPhase) * 1.9;
+        p.y += cos(uTime * 0.11 + aPhase * 1.4) * 1.3;
+        p.z += sin(uTime * 0.08 + aPhase * .8) * .9;
+        p.x += uMouse.x * (p.z * .03 + .35);
+        p.y += uMouse.y * (p.z * .03 + .35);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_PointSize = (aSize * uPixelRatio * 230.0) / -mv.z;
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      varying float vAlpha;
+      void main() {
+        vec2 uv = gl_PointCoord - .5;
+        float d = length(uv);
+        if (d > .5) discard;
+        float soft = 1.0 - smoothstep(.08, .5, d);
+        vec3 warm   = vec3(1.0, 0.52, 0.12);
+        vec3 golden = vec3(1.0, 0.80, 0.42);
+        vec3 col = mix(golden, warm, smoothstep(.0, .28, d));
+        gl_FragColor = vec4(col, soft * vAlpha * .72);
+      }
+    `,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+
+  scene.add(new THREE.Points(geo, mat));
+
+  // Mouse parallax
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+  window.addEventListener('mousemove', e => {
+    mouse.tx = (e.clientX / W - .5) * 2;
+    mouse.ty = -(e.clientY / H - .5) * 2;
+  });
+
+  // Resize
+  window.addEventListener('resize', () => {
+    W = window.innerWidth; H = window.innerHeight;
+    camera.aspect = W / H;
+    camera.updateProjectionMatrix();
+    renderer.setSize(W, H);
+  });
+
+  // Animate
+  let t = 0;
+  (function tick() {
+    requestAnimationFrame(tick);
+    t += 0.015;
+    mouse.x += (mouse.tx - mouse.x) * .04;
+    mouse.y += (mouse.ty - mouse.y) * .04;
+    mat.uniforms.uTime.value = t;
+    mat.uniforms.uMouse.value.set(mouse.x, mouse.y);
+    renderer.render(scene, camera);
+  })();
+})();
+</script>
+</body>
+</html>

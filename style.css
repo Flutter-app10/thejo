@@ -1,0 +1,377 @@
+/* VideoIntro.module.css */
+
+/* ─── Root hero ─────────────────────────────────────────── */
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── Ambient blurred background video ──────────────────── */
+.bgVideo {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: cover;
+  filter: blur(28px) brightness(0.35) saturate(1.4);
+  transform: scale(1.05);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ─── Foreground video ───────────────────────────────────── */
+.fgVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.fgVideo.loaded {
+  opacity: 1;
+}
+
+/* ─── Cinematic gradient overlays ───────────────────────── */
+.gradientTop {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.18) 35%,
+    transparent 60%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+.gradientBottom {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.88) 0%,
+    rgba(0, 0, 0, 0.35) 30%,
+    transparent 60%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+.gradientLeft {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.65) 0%,
+    rgba(0, 0, 0, 0.15) 40%,
+    transparent 65%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ─── Vignette ───────────────────────────────────────────── */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    transparent 40%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ─── Three.js canvas ────────────────────────────────────── */
+.cinematicCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ─── Content overlay ────────────────────────────────────── */
+.content {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 8vw;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+/* ─── Tagline ────────────────────────────────────────────── */
+.tagline {
+  font-family: 'Inter', 'SF Pro Display', system-ui, sans-serif;
+  font-size: clamp(10px, 1.1vw, 13px);
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(255, 165, 80, 0.88);
+  margin: 0 0 clamp(12px, 2vh, 22px);
+  opacity: 0;
+  transform: translateY(16px);
+  padding-left: 2px;
+}
+
+/* ─── Name display ───────────────────────────────────────── */
+.nameBlock {
+  display: flex;
+  flex-direction: column;
+  line-height: 0.92;
+  margin: 0 0 clamp(16px, 3vh, 32px);
+}
+
+.firstName,
+.lastName {
+  font-family: 'Inter', 'SF Pro Display', system-ui, sans-serif;
+  font-size: clamp(52px, 9.5vw, 148px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #fff;
+  display: block;
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.lastName {
+  color: rgba(255, 255, 255, 0.9);
+  -webkit-text-stroke: 1.5px rgba(255, 165, 80, 0.5);
+}
+
+/* ─── Role subtitle ──────────────────────────────────────── */
+.role {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: clamp(14px, 1.6vw, 22px);
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 0.04em;
+  max-width: 480px;
+  line-height: 1.55;
+  margin: 0;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.roleAccent {
+  color: rgba(255, 165, 80, 0.85);
+  font-weight: 400;
+}
+
+/* ─── Controls bar ───────────────────────────────────────── */
+.controls {
+  position: absolute;
+  bottom: clamp(60px, 9vh, 100px);
+  right: clamp(24px, 4vw, 52px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+/* Glassmorphism button */
+.glassBtn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+  outline: none;
+  flex-shrink: 0;
+}
+
+.glassBtn:hover {
+  background: rgba(255, 165, 80, 0.18);
+  border-color: rgba(255, 165, 80, 0.45);
+  transform: scale(1.07);
+}
+
+.glassBtn:active {
+  transform: scale(0.96);
+}
+
+.glassBtn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ─── Sound hint badge ───────────────────────────────────── */
+.soundHint {
+  position: absolute;
+  bottom: clamp(60px, 9vh, 100px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: rgba(255, 255, 255, 0.65);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.soundHint.hidden {
+  opacity: 0;
+}
+
+.soundDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 165, 80, 0.85);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.75); }
+}
+
+/* ─── Scroll indicator ───────────────────────────────────── */
+.scrollIndicator {
+  position: absolute;
+  bottom: clamp(24px, 4vh, 40px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.scrollIndicator:hover {
+  opacity: 0.85 !important;
+}
+
+.scrollLabel {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.scrollLine {
+  width: 1px;
+  height: 42px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 165, 80, 0.8),
+    transparent
+  );
+  animation: scrollPulse 2s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+@keyframes scrollPulse {
+  0%   { transform: scaleY(0.2) translateY(-16px); opacity: 0; }
+  30%  { opacity: 1; }
+  100% { transform: scaleY(1) translateY(0); opacity: 0; }
+}
+
+/* ─── Page load fade-in ──────────────────────────────────── */
+.hero.entering {
+  animation: heroFadeIn 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes heroFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ─── Next section placeholder ───────────────────────────── */
+.nextSection {
+  min-height: 100svh;
+  background: #0a0a0a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.15);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* ─── Mobile ─────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .content {
+    padding: 0 6vw;
+    align-items: flex-start;
+  }
+
+  .controls {
+    bottom: 80px;
+    right: 20px;
+  }
+
+  .lastName {
+    -webkit-text-stroke: 1px rgba(255, 165, 80, 0.4);
+  }
+}
+
+@media (max-width: 480px) {
+  .soundHint {
+    display: none;
+  }
+  .gradientLeft {
+    background: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.75) 0%,
+      rgba(0, 0, 0, 0.2) 60%,
+      transparent 80%
+    );
+  }
+}
+
+/* ─── Reduced motion ─────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .scrollLine { animation: none; opacity: 0.5; }
+  .soundDot   { animation: none; }
+  .fgVideo    { transition: none; }
+}
